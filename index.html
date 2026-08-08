@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Up</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%233f6659'/%3E%3Ctext x='100' y='132' font-family='Georgia, serif' font-style='italic' font-weight='900' font-size='92' fill='%23f7f4ec' text-anchor='middle'%3EOU%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%233f6659'/%3E%3Ctext x='100' y='132' font-family='Georgia, serif' font-style='italic' font-weight='900' font-size='92' fill='%23f7f4ec' text-anchor='middle'%3EOU%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Order%20Up%22%2C%22short_name%22%3A%22Order%20Up%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22theme_color%22%3A%22%233f6659%22%2C%22background_color%22%3A%22%23dfe4e3%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2522http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2522%2520viewBox%3D%25220%25200%2520200%2520200%2522%253E%253Crect%2520width%3D%2522200%2522%2520height%3D%2522200%2522%2520fill%3D%2522%25233f6659%2522%2F%253E%253Ctext%2520x%3D%2522100%2522%2520y%3D%2522132%2522%2520font-family%3D%2522Georgia%252C%2520serif%2522%2520font-style%3D%2522italic%2522%2520font-weight%3D%2522900%2522%2520font-size%3D%252292%2522%2520fill%3D%2522%2523f7f4ec%2522%2520text-anchor%3D%2522middle%2522%253EOU%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22200x200%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<meta name="theme-color" content="#3f6659">
+<style>
+  :root{
+    --steel:#dfe4e3;
+    --steel-dark:#c7cfce;
+    --paper:#f7f4ec;
+    --paper-shadow:#e9e4d6;
+    --ink:#23281f;
+    --ink-soft:#5b6259;
+    --teal:#3f6659;
+    --teal-dark:#2c4a40;
+    --amber:#c9852b;
+    --stamp:#a8402c;
+    --line:#c7cfce;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--steel);
+    background-image:
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 3px);
+    color:var(--ink);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    padding: 28px 16px 60px;
+    min-height:100vh;
+  }
+  .rail{ max-width: 780px; margin: 0 auto; }
+  .rail-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom: 3px solid var(--ink); padding-bottom: 10px; margin-bottom: 22px;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .rail-head h1{
+    font-family: Georgia, "Times New Roman", serif; font-weight: 900; font-style: italic;
+    font-size: clamp(26px, 5vw, 38px); letter-spacing: -0.5px; margin:0; text-transform: uppercase;
+  }
+  .rail-head .sub{ font-size: 11px; color: var(--ink-soft); letter-spacing: 1px; text-transform: uppercase; }
+  nav.tabs{ display:flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  nav.tabs button{
+    font-family: inherit; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    padding: 10px 14px; border: 2px solid var(--ink); background: var(--steel-dark);
+    color: var(--ink); cursor: pointer; font-weight: 700;
+  }
+  nav.tabs button.active{ background: var(--teal); color: var(--paper); border-color: var(--teal-dark); }
+  section.view{ display:none; }
+  section.view.active{ display:block; }
+  .hint{ font-size: 12px; color: var(--ink-soft); font-style: italic; margin: -6px 0 12px; }
+  .randomize-bar{ display:flex; align-items:center; gap:12px; margin-bottom: 22px; }
+  .randomize-bar button{
+    font-family: inherit; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    background: var(--teal); color: var(--paper); border: 2px solid var(--teal-dark);
+    padding: 10px 16px; cursor: pointer; font-weight: 700;
+  }
+  .randomize-bar span{ font-size: 12px; color: var(--ink-soft); font-weight:700; letter-spacing:0.5px; }
+  .rice-tip{
+    background: var(--paper); box-shadow: 0 3px 0 var(--paper-shadow), 0 5px 12px rgba(0,0,0,0.1);
+    padding: 12px 16px; font-size: 12px; line-height:1.6; color: var(--ink-soft); margin-bottom: 22px;
+  }
+  .rice-tip strong{ color: var(--ink); }
+
+  .ticket{
+    position: relative; background: var(--paper);
+    box-shadow: 0 3px 0 var(--paper-shadow), 0 6px 14px rgba(0,0,0,0.12);
+    margin-bottom: 26px; padding: 20px 22px 22px; border-top: 4px dashed var(--ink-soft);
+    transition: box-shadow 0.15s;
+  }
+  .ticket.picked{ box-shadow: 0 3px 0 var(--teal-dark), 0 6px 14px rgba(63,102,89,0.28); }
+  .ticket:before{
+    content:""; position:absolute; top:-4px; left:0; right:0; height: 8px;
+    background-image: radial-gradient(circle, var(--steel) 3px, transparent 3.5px);
+    background-size: 16px 8px; background-repeat: repeat-x; background-position: 6px center;
+  }
+  .ticket-top{ display:flex; justify-content: space-between; align-items:flex-start; gap: 12px; margin-bottom: 10px; }
+  .ticket-num{ font-family: Georgia, serif; font-style: italic; font-weight: 900; font-size: 34px; color: var(--steel-dark); line-height: 1; }
+  .ticket-title{ font-family: Georgia, serif; font-weight: 700; font-size: 19px; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 4px; }
+  .ticket-meta{ font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+  .gauge-wrap{ text-align:right; min-width: 108px; }
+  .gauge-label{ font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
+  .gauge{ width: 108px; height: 8px; background: var(--steel-dark); border: 1px solid var(--ink); position: relative; }
+  .gauge-fill{ height: 100%; background: var(--teal); }
+  .gauge-val{ font-size: 13px; font-weight:700; margin-top:3px; }
+  .kcal-val{ font-size: 11px; color: var(--ink-soft); margin-top:1px; }
+  .pick-row{ display:flex; align-items:center; gap:6px; margin-top:8px; justify-content:flex-end; }
+  .pick-row input{ width:16px; height:16px; accent-color: var(--teal); }
+  .pick-row label{ font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--teal-dark); font-weight:700; }
+  .ticket-body{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+  @media (max-width: 520px){ .ticket-body{ grid-template-columns: 1fr; } }
+  .col h4{ font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal-dark); margin: 0 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .col ul{ margin:0; padding-left: 16px; font-size: 13px; line-height: 1.6; }
+  .col ol{ margin:0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+  .swap-tag{ display:inline-block; margin-top: 10px; margin-right:6px; font-size: 11px; background: var(--stamp); color: var(--paper); padding: 3px 8px; transform: rotate(-2deg); font-weight: 700; letter-spacing: 0.5px; }
+  .af-tag{ display:inline-block; margin-top: 10px; margin-right:6px; font-size: 11px; background: var(--amber); color: var(--paper); padding: 3px 8px; transform: rotate(1deg); font-weight: 700; letter-spacing: 0.5px; }
+  .note{ margin-top: 10px; font-size: 12px; color: var(--ink-soft); font-style: italic; }
+  .section-divider{
+    font-family: Georgia, serif; text-transform:uppercase; font-size:13px; letter-spacing:2px;
+    color: var(--ink-soft); border-bottom: 1px solid var(--line); padding-bottom:6px; margin: 30px 0 18px;
+  }
+
+  .grocery-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 560px){ .grocery-grid{ grid-template-columns: 1fr; } }
+  .cat{ background: var(--paper); box-shadow: 0 3px 0 var(--paper-shadow), 0 5px 12px rgba(0,0,0,0.1); padding: 16px 18px; }
+  .cat h3{ font-family: Georgia, serif; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+  .item{ display:flex; align-items:center; gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px dotted var(--line); }
+  .item:last-child{ border-bottom:none; }
+  .item input[type=checkbox]{ width: 16px; height:16px; accent-color: var(--teal); flex-shrink:0; }
+  .item.checked label{ text-decoration: line-through; color: var(--ink-soft); }
+  .item .qty{ margin-left:auto; font-weight:700; color: var(--teal-dark); white-space:nowrap; font-size:12px; }
+  .item .src{ font-size:10px; color:var(--ink-soft); white-space:nowrap; }
+  .pantry-note{ grid-column: 1 / -1; font-size: 12px; color: var(--ink-soft); font-style: italic; padding: 10px 4px 0; }
+  .pick-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    background: var(--ink); color: var(--paper); padding: 10px 16px;
+    font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 14px;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .pick-bar-actions{ display:flex; gap:8px; }
+  .pick-bar button{
+    font-family: inherit; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    background: var(--stamp); color: var(--paper); border: none; padding: 7px 12px; cursor: pointer; font-weight:700;
+  }
+  .pick-bar button#copyBtn{ background: var(--teal); }
+  .empty-state{ background: var(--paper); box-shadow: 0 3px 0 var(--paper-shadow), 0 5px 12px rgba(0,0,0,0.1); padding: 30px 24px; text-align:center; }
+  .empty-state .big{ font-family: Georgia, serif; font-style:italic; font-size:20px; margin-bottom:8px; }
+  .empty-state .small{ font-size:12px; color:var(--ink-soft); }
+
+  .flow{ background: var(--paper); box-shadow: 0 3px 0 var(--paper-shadow), 0 6px 14px rgba(0,0,0,0.12); padding: 22px 24px; }
+  .flow-head{ display:flex; justify-content: space-between; align-items:baseline; border-bottom: 2px solid var(--ink); padding-bottom:10px; margin-bottom: 18px; }
+  .flow-head h2{ font-family: Georgia, serif; text-transform: uppercase; font-size:17px; margin:0; }
+  .flow-total{ font-size: 12px; color: var(--ink-soft); }
+  .step{ display:grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items:start; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+  .step:last-child{ border-bottom:none; }
+  .step-num{ font-family: Georgia, serif; font-style: italic; font-weight:900; font-size: 26px; color: var(--steel-dark); }
+  .step-title{ font-weight:700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .step-desc{ font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .step-time{ font-size: 12px; font-weight:700; color: var(--teal-dark); white-space:nowrap; }
+
+  .cook-btn{
+    display:block; font-family: inherit; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    background: var(--teal-dark); color: var(--paper); border: none; padding: 9px 16px;
+    cursor: pointer; font-weight: 700; margin: 10px 0 4px;
+  }
+  .cook-modal{
+    display:none; position: fixed; inset: 0; background: rgba(35,40,31,0.92);
+    z-index: 1000; align-items:center; justify-content:center; padding: 20px;
+  }
+  .cook-modal.open{ display:flex; }
+  .cook-card{
+    background: var(--paper); max-width: 480px; width:100%; padding: 26px 24px 22px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  .cook-head{ display:flex; justify-content:space-between; align-items:flex-start; border-bottom: 2px solid var(--ink); padding-bottom:10px; margin-bottom:20px; }
+  .cook-eyebrow{ font-family: Georgia, serif; text-transform:uppercase; font-size:14px; font-weight:700; letter-spacing:0.5px; }
+  .cook-progress{ font-size:11px; color: var(--ink-soft); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+  .cook-close{ background:none; border:none; font-size:20px; cursor:pointer; color: var(--ink-soft); line-height:1; padding:2px 6px; }
+  .cook-step-text{ font-size: 20px; line-height:1.5; min-height: 110px; display:flex; align-items:center; }
+  .cook-timer-row{ margin: 8px 0 18px; }
+  .cook-timer-btn{
+    width:100%; font-family: ui-monospace, monospace; font-size: 16px; font-weight:700;
+    background: var(--amber); color: var(--paper); border: none; padding: 14px; cursor:pointer; letter-spacing:0.5px;
+  }
+  .cook-timer-btn.running{ background: var(--teal); }
+  .cook-timer-btn.done{ background: var(--stamp); }
+  .cook-nav{ display:flex; justify-content:space-between; gap:10px; }
+  .cook-nav-btn{
+    flex:1; font-family: inherit; font-size:13px; letter-spacing:1px; text-transform:uppercase;
+    padding: 12px; border: 2px solid var(--ink); background: var(--steel-dark); color: var(--ink); cursor:pointer; font-weight:700;
+  }
+  .cook-nav-btn.primary{ background: var(--teal); color: var(--paper); border-color: var(--teal-dark); }
+  .cook-nav-btn:disabled{ opacity: 0.35; cursor: default; }
+
+  .punch-row{
+    display:flex; align-items:center; gap:8px; margin: 2px 0 4px;
+    min-height: 16px;
+  }
+  .punch-label{ font-size: 10px; letter-spacing:0.5px; text-transform:uppercase; color: var(--teal-dark); font-weight:700; }
+  .punch-dots{ display:flex; gap:3px; }
+  .punch-dot{
+    width:10px; height:10px; border-radius:50%; background: var(--amber);
+    border: 1px solid var(--ink); display:inline-block;
+  }
+</style>
+</head>
+<body>
+<div class="rail">
+  <div class="rail-head">
+    <h1>Order Up</h1>
+    <div class="sub">16-recipe pool · pick 2-3 a week · zero decisions</div>
+  </div>
+
+  <nav class="tabs">
+    <button class="active" data-view="lineup">Recipe Pool</button>
+    <button data-view="shop">Shopping List</button>
+    <button data-view="prep">Prep Day Flow</button>
+    <button data-view="snacks">Snacks</button>
+    <button data-view="pantry">Pantry Check-In</button>
+  </nav>
+
+  <!-- LINE-UP -->
+  <section class="view active" id="lineup">
+    <div class="hint">Check the box on any ticket to add it to this week's picks — the Shopping List tab builds itself from your selection.</div>
+    <div class="randomize-bar">
+      <button id="randomizeBtn">Randomize My 3</button>
+      <span id="randomizeStatus"></span>
+    </div>
+    <div class="rice-tip">🍚 <strong>Rice, foolproof:</strong> 1 cup rice to 2 cups water. Boil uncovered, then cover and simmer 18 min without lifting the lid — peeking lets steam escape. Turn off heat, keep it covered, rest 5 min, then fluff with a fork. Cook Mode walks you through this step-by-step on any rice recipe.</div>
+
+    <div class="ticket" data-id="1">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">01</div>
+          <h3 class="ticket-title">Sheet-Pan Chicken + Broccoli + Rice</h3>
+          <div class="ticket-meta">Oven · 25 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:96%"></div></div>
+          <div class="gauge-val">~48g</div>
+          <div class="kcal-val">~520 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="1"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>2 lb chicken breast (or thighs)</li>
+            <li>2 lb broccoli florets (fresh or frozen)</li>
+            <li>2 cups rice, 4 cups water</li>
+            <li>4 tbsp olive oil, salt, pepper, garlic powder</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Rice on to simmer (18 min)</li>
+            <li>Oven to 425°F</li>
+            <li>Season chicken + broccoli, one pan</li>
+            <li>Roast 20–25 min to 165°F</li>
+            <li>Rest 5 min, slice, plate over rice</li>
+          </ol>
+        </div>
+      </div>
+      <span class="swap-tag">SWAP → thighs (juicier, less lean)</span>
+      <span class="af-tag">AIR FRYER → 380°F, 12–14 min, no need to preheat the oven</span>
+    </div>
+
+    <div class="ticket" data-id="2">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">02</div>
+          <h3 class="ticket-title">Ground Turkey Tacos</h3>
+          <div class="ticket-meta">Stovetop · 12 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:68%"></div></div>
+          <div class="gauge-val">~34g</div>
+          <div class="kcal-val">~430 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="2"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>2 lb ground turkey, 93% lean</li>
+            <li>2 oz taco seasoning + ½ cup water</li>
+            <li>1 cup jarred salsa</li>
+            <li>1 cup shredded cheese, 12 shells</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Brown turkey 8 min, breaking up</li>
+            <li>Drain, add seasoning + water, simmer 3 min</li>
+            <li>Warm shells</li>
+            <li>Fill, top with salsa + cheese</li>
+          </ol>
+        </div>
+      </div>
+      <span class="swap-tag">SWAP → ground chicken breast (leaner)</span>
+    </div>
+
+    <div class="ticket" data-id="3">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">03</div>
+          <h3 class="ticket-title">Baked Salmon + Sweet Potato + Green Beans</h3>
+          <div class="ticket-meta">Oven · 30 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:92%"></div></div>
+          <div class="gauge-val">~46g</div>
+          <div class="kcal-val">~480 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="3"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>2 lb salmon fillets</li>
+            <li>2 lb sweet potato, cubed</li>
+            <li>1½ lb green beans, trimmed (fresh or frozen)</li>
+            <li>4 tbsp olive oil, 1 lemon, salt, pepper</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Oven to 400°F</li>
+            <li>Sweet potato roasts alone, 15 min</li>
+            <li>Add salmon + green beans, 12 min more</li>
+            <li>Salmon flakes at 145°F, squeeze lemon</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Highest-fat meal in the rotation — good fat, still counts against calories.</div>
+      <span class="af-tag">AIR FRYER → salmon alone, 400°F, 8–10 min from fresh (or straight from frozen, +4 min)</span>
+    </div>
+
+    <div class="ticket" data-id="4">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">04</div>
+          <h3 class="ticket-title">Pasta, Marinara, Italian Sausage + Spinach</h3>
+          <div class="ticket-meta">Stovetop · 18 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:64%"></div></div>
+          <div class="gauge-val">~32g</div>
+          <div class="kcal-val">~560 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="4"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1½ lb Italian sausage, casings off</li>
+            <li>16 oz pasta</li>
+            <li>3 cups jarred marinara</li>
+            <li>6 cups spinach (fresh, or frozen chopped &amp; thawed)</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Pasta boils 10 min, reserve ½ cup water</li>
+            <li>Brown sausage 7 min alongside</li>
+            <li>Add marinara, simmer 5 min</li>
+            <li>Wilt in spinach, toss with pasta</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Lightest protein night in the rotation — lowest of the five.</div>
+      <span class="swap-tag">SWAP → chicken sausage (cuts fat)</span>
+    </div>
+
+    <div class="ticket" data-id="5">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">05</div>
+          <h3 class="ticket-title">Chicken (or Tofu) Stir-Fry over Rice</h3>
+          <div class="ticket-meta">Wok / skillet · 16 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:84%"></div></div>
+          <div class="gauge-val">~42g</div>
+          <div class="kcal-val">~480 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="5"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>2 lb chicken breast, sliced (or extra-firm tofu)</li>
+            <li>2 lb pre-cut stir-fry veg blend (fresh or frozen)</li>
+            <li>6 tbsp soy sauce, 4 cloves garlic</li>
+            <li>2 cups rice, 4 cups water, 4 tbsp oil</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Rice on to simmer</li>
+            <li>Sear protein hot pan, set aside</li>
+            <li>Stir-fry veg 5 min</li>
+            <li>Return protein, add sauce + garlic, toss</li>
+          </ol>
+        </div>
+      </div>
+      <span class="swap-tag">SWAP → tofu (~24g protein, notably lower)</span>
+      <span class="af-tag">AIR FRYER → chicken pieces, 380°F, 10 min, then toss with pan-fried veg + sauce</span>
+    </div>
+
+    <div class="ticket" data-id="6">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">06</div>
+          <h3 class="ticket-title">Garlic Butter Shrimp + Rice + Green Beans</h3>
+          <div class="ticket-meta">Air fryer · 20 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:72%"></div></div>
+          <div class="gauge-val">~36g</div>
+          <div class="kcal-val">~420 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="6"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1½ lb frozen small shrimp, peeled/deveined</li>
+            <li>3 tbsp butter, 4 cloves garlic, minced</li>
+            <li>1½ cups rice, 3 cups water</li>
+            <li>1½ lb green beans, trimmed (fresh or frozen)</li>
+            <li>salt, pepper, lemon</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Rice on to simmer</li>
+            <li>Air fry green beans, 400°F, 8 min</li>
+            <li>Air fry shrimp straight from frozen, single layer, 400°F, 8–10 min, shake halfway</li>
+            <li>Melt butter + garlic, toss shrimp through it</li>
+            <li>Plate over rice with beans, squeeze lemon</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Small/salad shrimp cook fast — check at 7 min so they don't turn rubbery. No thaw needed.</div>
+      <span class="af-tag">AIR FRYER IS THE METHOD → stovetop alt: thaw 10 min under cold water, sauté 3–4 min</span>
+    </div>
+
+    <div class="ticket" data-id="7">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">07</div>
+          <h3 class="ticket-title">Greek Yogurt Chicken + Cucumber-Tomato Salad + Rice</h3>
+          <div class="ticket-meta">Air fryer or oven · 20 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:94%"></div></div>
+          <div class="gauge-val">~47g</div>
+          <div class="kcal-val">~450 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="7"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1½ lb chicken breast (or thighs)</li>
+            <li>1 cup plain Greek yogurt</li>
+            <li>2 cloves garlic, 1 lemon, 1 tsp paprika</li>
+            <li>1 cucumber, 2 tomatoes, 1 tbsp olive oil</li>
+            <li>1½ cups rice, 3 cups water</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Mix yogurt, garlic, lemon juice, paprika, salt, pepper — coat chicken, marinate 15+ min</li>
+            <li>Rice on to simmer</li>
+            <li>Air fry 380°F, 12–15 min to 165°F (or oven 425°F, 20 min)</li>
+            <li>Toss cucumber, tomato, oil, pinch salt</li>
+            <li>Slice chicken over rice with salad</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">The yogurt marinade is also the sauce and adds its own protein — one ingredient doing three jobs.</div>
+    </div>
+
+    <div class="ticket" data-id="8">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">08</div>
+          <h3 class="ticket-title">Cajun Turkey Kielbasa + Potatoes + Peppers</h3>
+          <div class="ticket-meta">Sheet-pan or air fryer · 30 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:48%"></div></div>
+          <div class="gauge-val">~24g</div>
+          <div class="kcal-val">~480 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="8"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>14–16 oz turkey kielbasa, sliced</li>
+            <li>1½ lb baby potatoes, halved</li>
+            <li>2 bell peppers, sliced (fresh or frozen)</li>
+            <li>2 tbsp olive oil, 2 tsp cajun seasoning</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Oven 425°F, potatoes tossed in oil/seasoning, roast alone 15 min</li>
+            <li>Add kielbasa + peppers, roast 15 more min</li>
+            <li>Air fryer alt: potatoes 400°F 15 min, add kielbasa + peppers, 10 more min</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Lightest protein night of the whole pool — pair with a side of black beans if you want to push it higher.</div>
+    </div>
+
+    <div class="ticket" data-id="9">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">09</div>
+          <h3 class="ticket-title">Black Bean Ground Beef Skillet</h3>
+          <div class="ticket-meta">Stovetop · 18 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:98%"></div></div>
+          <div class="gauge-val">~49g</div>
+          <div class="kcal-val">~520 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="9"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1¼ lb lean ground beef (90/10)</li>
+            <li>1 can (15 oz) black beans, drained/rinsed</li>
+            <li>1 cup jarred salsa</li>
+            <li>1 cup shredded cheese</li>
+            <li>1½ cups rice, 3 cups water</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Rice on to simmer</li>
+            <li>Brown beef 8 min, breaking up, drain fat</li>
+            <li>Stir in beans + salsa, simmer 5 min</li>
+            <li>Serve over rice, top with cheese, squeeze lime</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Highest-protein night in the whole pool — beans stack extra protein and fiber for almost no cost.</div>
+    </div>
+
+    <div class="ticket" data-id="10">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">10</div>
+          <h3 class="ticket-title">Air-Fryer Cod + Broccoli + Rice</h3>
+          <div class="ticket-meta">Air fryer · 20 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:70%"></div></div>
+          <div class="gauge-val">~35g</div>
+          <div class="kcal-val">~400 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="10"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1½ lb frozen cod fillets</li>
+            <li>1½ lb broccoli florets (fresh or frozen)</li>
+            <li>1½ cups rice, 3 cups water</li>
+            <li>2 tbsp olive oil, 1 lemon</li>
+            <li>salt, pepper, garlic powder, paprika</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Rice on to simmer</li>
+            <li>Air fry broccoli, 400°F, 8 min</li>
+            <li>Air fry cod straight from frozen, seasoned, 400°F, 12–14 min to 145°F</li>
+            <li>Squeeze lemon, serve over rice with broccoli</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Cod is one of the leanest, highest-protein fish available — a budget-friendly stand-in for salmon night. No thaw needed.</div>
+      <span class="af-tag">AIR FRYER IS THE METHOD</span>
+    </div>
+
+    <div class="ticket" data-id="11">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">11</div>
+          <h3 class="ticket-title">Turkey Chili</h3>
+          <div class="ticket-meta">Stovetop · 25 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:80%"></div></div>
+          <div class="gauge-val">~40g</div>
+          <div class="kcal-val">~380 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="11"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1½ lb ground turkey, 93% lean</li>
+            <li>1 can (15 oz) kidney or black beans, drained/rinsed</li>
+            <li>1 can (14.5 oz) diced tomatoes</li>
+            <li>2 tbsp chili seasoning (or 1 packet)</li>
+            <li>1 cup shredded cheese, for topping</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Brown turkey in a pot, 8 min, breaking up</li>
+            <li>Add beans, tomatoes, and chili seasoning, stir</li>
+            <li>Simmer uncovered 15–20 min to thicken</li>
+            <li>Ladle into bowls, top with cheese</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Freezes well — a good one to double and stash a backup portion for a week you fall behind on prep.</div>
+    </div>
+
+    <div class="ticket" data-id="12">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">12</div>
+          <h3 class="ticket-title">Egg + Cottage Cheese Breakfast Bowl</h3>
+          <div class="ticket-meta">Stovetop · 8 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:56%"></div></div>
+          <div class="gauge-val">~28g</div>
+          <div class="kcal-val">~320 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="12"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>8 large eggs</li>
+            <li>2 cups cottage cheese</li>
+            <li>salt, pepper, hot sauce (optional)</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Scramble eggs in a nonstick pan, medium heat, season with salt/pepper</li>
+            <li>Spoon cottage cheese into bowls</li>
+            <li>Top with scrambled eggs</li>
+            <li>Add hot sauce to taste</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Your first breakfast option in the pool — worth adding since dinner alone won't cover your daily protein target.</div>
+    </div>
+
+    <div class="ticket" data-id="13">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">13</div>
+          <h3 class="ticket-title">Tuna Salad Wrap</h3>
+          <div class="ticket-meta">No-cook · 10 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:64%"></div></div>
+          <div class="gauge-val">~32g</div>
+          <div class="kcal-val">~380 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="13"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>4 pouches or cans (5 oz) tuna, drained</li>
+            <li>½ cup plain Greek yogurt</li>
+            <li>1 stalk celery, diced</li>
+            <li>1 lemon, juiced</li>
+            <li>4 tortillas or wraps, salt, pepper</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Mix tuna, yogurt, celery, lemon juice, salt, pepper</li>
+            <li>Divide among wraps</li>
+            <li>Roll and serve</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">The one true no-cook option in the pool — good for a day you don't want to touch the stove at all.</div>
+      <span class="swap-tag">SWAP → canned salmon</span>
+    </div>
+
+    <div class="ticket" data-id="14">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">14</div>
+          <h3 class="ticket-title">Cottage Cheese Cookie Dough</h3>
+          <div class="ticket-meta">No-bake snack · 10 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:40%"></div></div>
+          <div class="gauge-val">~20g</div>
+          <div class="kcal-val">~230 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="14"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1 lb (2 cups) cottage cheese</li>
+            <li>¼ cup maple syrup, 1 tsp vanilla extract</li>
+            <li>½ cup almond flour</li>
+            <li>1 scoop vanilla protein powder</li>
+            <li>⅓ cup mini chocolate chips, pinch of salt</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Blend cottage cheese, maple syrup, vanilla until fully smooth — no visible curds</li>
+            <li>Stir in almond flour, protein powder, salt</li>
+            <li>Fold in chocolate chips</li>
+            <li>Chill 20–30 min, eat with a spoon — no baking</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">This is a snack, not a meal — eaten cold, straight from the fridge. Keeps up to 4 days refrigerated, or freeze portions for longer.</div>
+    </div>
+
+    <div class="ticket" data-id="15">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">15</div>
+          <h3 class="ticket-title">Air-Fryer Tostones</h3>
+          <div class="ticket-meta">Air fryer · 20 min active · Side</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:8%"></div></div>
+          <div class="gauge-val">~3g</div>
+          <div class="kcal-val">~180 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="15"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>3 green plantains</li>
+            <li>2 tbsp olive oil</li>
+            <li>Salt, 1 lime</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Score and peel plantains, slice into 1-inch rounds</li>
+            <li>Toss in oil and salt</li>
+            <li>Air fry 350°F, 8 min</li>
+            <li>Smash each round flat with a cup or plate</li>
+            <li>Air fry again, 390°F, 6–8 min until golden and crisp</li>
+            <li>Salt again, squeeze lime, serve</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">This is a side, not a full meal — pair it with a protein pick from the pool. Air-frying instead of deep-frying is the real health win here; same crisp, a fraction of the oil.</div>
+      <span class="swap-tag">SWAP → ripe (yellow/black) plantains for maduros: skip the smash, air fry once at 350°F, 10–12 min, naturally sweet</span>
+    </div>
+
+    <div class="ticket" data-id="16">
+      <div class="ticket-top">
+        <div>
+          <div class="ticket-num">16</div>
+          <h3 class="ticket-title">Arroz con Habichuelas + Grilled Chicken</h3>
+          <div class="ticket-meta">Stovetop + air fryer · 30 min active</div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-label">Protein / serving</div>
+          <div class="gauge"><div class="gauge-fill" style="width:98%"></div></div>
+          <div class="gauge-val">~49g</div>
+          <div class="kcal-val">~520 kcal</div>
+          <div class="pick-row"><input type="checkbox" class="pick-cb" data-id="16"><label>Add to week</label></div>
+        </div>
+      </div>
+      <div class="ticket-body">
+        <div class="col">
+          <h4>For 4 Servings</h4>
+          <ul>
+            <li>1½ lb chicken breast (or thighs)</li>
+            <li>1½ cups rice, 3 cups water</li>
+            <li>1 can (15 oz) red or pink beans, drained/rinsed</li>
+            <li>¼ cup sofrito (jarred)</li>
+            <li>1 tbsp olive oil, salt, pepper, 1 lime</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Steps</h4>
+          <ol>
+            <li>Season chicken with salt, pepper, lime; air fry 380°F, 12–15 min to 165°F</li>
+            <li>Rice on to simmer (see rice tip above)</li>
+            <li>Heat sofrito in oil 2 min in a separate pot, add beans, simmer 10 min</li>
+            <li>Serve beans over rice, sliced chicken alongside</li>
+          </ol>
+        </div>
+      </div>
+      <div class="note">Jarred sofrito is doing all the seasoning work here — one authentic flavor-bomb ingredient instead of a long spice list. Highest-protein dinner in the whole pool, tied with the black bean beef skillet.</div>
+      <span class="swap-tag">PAIR WITH → Air-Fryer Tostones (15) for a full Puerto Rican plate</span>
+    </div>
+
+  </section>
+
+  <!-- SHOPPING LIST -->
+  <section class="view" id="shop">
+    <div id="dynamicShop"></div>
+    <div class="grocery-grid" style="margin-top:20px;">
+      <div class="pantry-note">Pantry staples — check before buying, restock only when low: olive oil, butter, soy sauce, salt, pepper, garlic powder, paprika, cajun seasoning.</div>
+    </div>
+  </section>
+
+  <!-- PREP DAY -->
+  <section class="view" id="prep">
+    <div class="flow">
+      <div class="flow-head">
+        <h2>One Prep Day</h2>
+        <div class="flow-total">Scales with however many you picked</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">Shop the generated list</div>
+          <div class="step-desc">Whatever you checked off in Recipe Pool is what shows in Shopping List — nothing to decide beyond which 2-3 to make.</div>
+        </div>
+        <div class="step-time">–</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">Portion the proteins</div>
+          <div class="step-desc">Split into one labeled container/bag per picked recipe. Freeze whichever won't be cooked within 2 days — shrimp and cod are already frozen, so they just go straight in the freezer.</div>
+        </div>
+        <div class="step-time">~10–15 min</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-title">Prep the produce that isn't pre-cut</div>
+          <div class="step-desc">Cube, trim, or dice whatever your picks call for. Anything pre-cut (broccoli, stir-fry blend) skips this step entirely.</div>
+        </div>
+        <div class="step-time">~15–20 min</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <div class="step-title">Label everything by recipe number</div>
+          <div class="step-desc">Tag each container with its ticket number (01–10). Grabbing dinner becomes "open the fridge, take the labeled bag."</div>
+        </div>
+        <div class="step-time">~5 min</div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div>
+          <div class="step-title">Reset the counter</div>
+          <div class="step-desc">Wipe down, put jars and pantry items back. Done until next week.</div>
+        </div>
+        <div class="step-time">~5 min</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNACKS -->
+  <section class="view" id="snacks">
+    <div class="hint">No prep, no recipe steps — grab-and-go, protein-forward, minimal ingredients. Not part of the weekly picker, just a standing reference.</div>
+    <div class="grocery-grid">
+      <div class="cat">
+        <h3>Ready as-is</h3>
+        <div class="item"><label>Plain Greek yogurt, 1 cup</label><span class="qty">~20g</span></div>
+        <div class="item"><label>Cottage cheese, ½ cup</label><span class="qty">~12g</span></div>
+        <div class="item"><label>String cheese, 1 stick</label><span class="qty">~7g</span></div>
+        <div class="item"><label>Beef jerky, 1 oz</label><span class="qty">~9g</span></div>
+        <div class="item"><label>Tuna packet, 2.6 oz</label><span class="qty">~13g</span></div>
+        <div class="item"><label>Edamame, 1 cup shelled</label><span class="qty">~17g</span></div>
+      </div>
+      <div class="cat">
+        <h3>One Step</h3>
+        <div class="item"><label>Hard-boiled eggs, 2</label><span class="qty">~12g</span></div>
+        <div class="item"><label>Protein shake, 1 scoop + water</label><span class="qty">~24g</span></div>
+        <div class="item"><label>Turkey + cheese roll-ups, 3 oz</label><span class="qty">~20g</span></div>
+        <div class="item"><label>Rice cakes + peanut butter, 2</label><span class="qty">~8g</span></div>
+        <div class="item"><label>Almonds, 1 oz</label><span class="qty">~6g</span></div>
+      </div>
+      <div class="pantry-note">Almonds and rice cakes lean more fat/fiber than protein — good for hunger between meals, not a real dent in your daily target.</div>
+    </div>
+  </section>
+
+  <!-- PANTRY CHECK-IN -->
+  <section class="view" id="pantry">
+    <div class="hint">Check off what you already have on hand — those items get skipped in your generated Shopping List, even if a picked recipe calls for them. This stays checked until you uncheck it.</div>
+    <div id="pantryGrid" class="grocery-grid"></div>
+  </section>
+
+</div>
+
+<div id="cookModal" class="cook-modal">
+  <div class="cook-card">
+    <div class="cook-head">
+      <div>
+        <div class="cook-eyebrow" id="cookRecipeName"></div>
+        <div class="cook-progress" id="cookProgress"></div>
+      </div>
+      <button id="cookClose" class="cook-close">✕</button>
+    </div>
+    <div class="cook-step-text" id="cookStepText"></div>
+    <div class="cook-timer-row" id="cookTimerRow"></div>
+    <div class="cook-nav">
+      <button id="cookPrev" class="cook-nav-btn">← Back</button>
+      <button id="cookNext" class="cook-nav-btn primary">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const recipeIngredients = {
+    1: {protein:48, kcal:520, name:"Sheet-Pan Chicken + Broccoli + Rice", items:[
+      {name:"Chicken breast (or thighs)", qty:"2 lb", cat:"Proteins"},
+      {name:"Broccoli florets (fresh or frozen)", qty:"2 lb", cat:"Produce"},
+      {name:"Rice", qty:"2 cups", cat:"Dairy & Grains"}
+    ]},
+    2: {protein:34, kcal:430, name:"Ground Turkey Tacos", items:[
+      {name:"Ground turkey, 93% lean", qty:"2 lb", cat:"Proteins"},
+      {name:"Taco seasoning", qty:"2 packets", cat:"Jarred / Packaged"},
+      {name:"Jarred salsa", qty:"1 jar", cat:"Jarred / Packaged"},
+      {name:"Shredded cheese", qty:"1 cup", cat:"Dairy & Grains"},
+      {name:"Taco shells / tortillas", qty:"12 ct", cat:"Jarred / Packaged"}
+    ]},
+    3: {protein:46, kcal:480, name:"Baked Salmon + Sweet Potato + Green Beans", items:[
+      {name:"Salmon fillets", qty:"2 lb", cat:"Proteins"},
+      {name:"Sweet potato", qty:"2 lb", cat:"Produce"},
+      {name:"Green beans (fresh or frozen)", qty:"1½ lb", cat:"Produce"},
+      {name:"Lemon", qty:"1", cat:"Produce"}
+    ]},
+    4: {protein:32, kcal:560, name:"Pasta, Marinara, Sausage + Spinach", items:[
+      {name:"Italian sausage", qty:"1½ lb", cat:"Proteins"},
+      {name:"Pasta", qty:"16 oz", cat:"Jarred / Packaged"},
+      {name:"Jarred marinara", qty:"1 jar", cat:"Jarred / Packaged"},
+      {name:"Spinach (fresh or frozen, thawed)", qty:"6 cups", cat:"Produce"}
+    ]},
+    5: {protein:42, kcal:480, name:"Chicken (or Tofu) Stir-Fry", items:[
+      {name:"Chicken breast (or tofu)", qty:"2 lb", cat:"Proteins"},
+      {name:"Stir-fry veg blend (fresh or frozen)", qty:"2 lb", cat:"Produce"},
+      {name:"Garlic", qty:"4 cloves", cat:"Produce"},
+      {name:"Rice", qty:"2 cups", cat:"Dairy & Grains"}
+    ]},
+    6: {protein:36, kcal:420, name:"Garlic Butter Shrimp + Rice + Green Beans", items:[
+      {name:"Frozen small shrimp, peeled/deveined", qty:"1½ lb", cat:"Proteins"},
+      {name:"Green beans (fresh or frozen)", qty:"1½ lb", cat:"Produce"},
+      {name:"Garlic", qty:"4 cloves", cat:"Produce"},
+      {name:"Lemon", qty:"1", cat:"Produce"},
+      {name:"Rice", qty:"1½ cups", cat:"Dairy & Grains"}
+    ]},
+    7: {protein:47, kcal:450, name:"Greek Yogurt Chicken + Salad + Rice", items:[
+      {name:"Chicken breast (or thighs)", qty:"1½ lb", cat:"Proteins"},
+      {name:"Plain Greek yogurt", qty:"1 cup", cat:"Dairy & Grains"},
+      {name:"Cucumber", qty:"1", cat:"Produce"},
+      {name:"Tomatoes", qty:"2", cat:"Produce"},
+      {name:"Lemon", qty:"1", cat:"Produce"},
+      {name:"Garlic", qty:"2 cloves", cat:"Produce"},
+      {name:"Rice", qty:"1½ cups", cat:"Dairy & Grains"}
+    ]},
+    8: {protein:24, kcal:480, name:"Cajun Turkey Kielbasa + Potatoes + Peppers", items:[
+      {name:"Turkey kielbasa", qty:"14–16 oz", cat:"Proteins"},
+      {name:"Baby potatoes", qty:"1½ lb", cat:"Produce"},
+      {name:"Bell peppers (fresh or frozen)", qty:"2", cat:"Produce"}
+    ]},
+    9: {protein:49, kcal:520, name:"Black Bean Ground Beef Skillet", items:[
+      {name:"Lean ground beef, 90/10", qty:"1¼ lb", cat:"Proteins"},
+      {name:"Black beans, canned", qty:"1 can (15 oz)", cat:"Jarred / Packaged"},
+      {name:"Jarred salsa", qty:"1 cup (from jar)", cat:"Jarred / Packaged"},
+      {name:"Shredded cheese", qty:"1 cup", cat:"Dairy & Grains"},
+      {name:"Rice", qty:"1½ cups", cat:"Dairy & Grains"}
+    ]},
+    10: {protein:35, kcal:400, name:"Air-Fryer Cod + Broccoli + Rice", items:[
+      {name:"Frozen cod fillets", qty:"1½ lb", cat:"Proteins"},
+      {name:"Broccoli florets (fresh or frozen)", qty:"1½ lb", cat:"Produce"},
+      {name:"Lemon", qty:"1", cat:"Produce"},
+      {name:"Rice", qty:"1½ cups", cat:"Dairy & Grains"}
+    ]},
+    11: {protein:40, kcal:380, name:"Turkey Chili", items:[
+      {name:"Ground turkey, 93% lean", qty:"1½ lb", cat:"Proteins"},
+      {name:"Kidney or black beans, canned", qty:"1 can (15 oz)", cat:"Jarred / Packaged"},
+      {name:"Diced tomatoes, canned", qty:"1 can (14.5 oz)", cat:"Jarred / Packaged"},
+      {name:"Chili seasoning", qty:"1 packet", cat:"Jarred / Packaged"},
+      {name:"Shredded cheese", qty:"1 cup", cat:"Dairy & Grains"}
+    ]},
+    12: {protein:28, kcal:320, name:"Egg + Cottage Cheese Breakfast Bowl", items:[
+      {name:"Eggs", qty:"8 large", cat:"Proteins"},
+      {name:"Cottage cheese", qty:"2 cups", cat:"Dairy & Grains"}
+    ]},
+    13: {protein:32, kcal:380, name:"Tuna Salad Wrap", items:[
+      {name:"Tuna, canned or pouch", qty:"4 (5 oz)", cat:"Proteins"},
+      {name:"Plain Greek yogurt", qty:"½ cup", cat:"Dairy & Grains"},
+      {name:"Celery", qty:"1 stalk", cat:"Produce"},
+      {name:"Lemon", qty:"1", cat:"Produce"},
+      {name:"Tortillas or wraps", qty:"4 ct", cat:"Jarred / Packaged"}
+    ]},
+    14: {protein:20, kcal:230, name:"Cottage Cheese Cookie Dough", items:[
+      {name:"Cottage cheese", qty:"1 lb (2 cups)", cat:"Dairy & Grains"},
+      {name:"Maple syrup", qty:"¼ cup", cat:"Jarred / Packaged"},
+      {name:"Almond flour", qty:"½ cup", cat:"Jarred / Packaged"},
+      {name:"Vanilla protein powder", qty:"1 scoop", cat:"Jarred / Packaged"},
+      {name:"Mini chocolate chips", qty:"⅓ cup", cat:"Jarred / Packaged"}
+    ]},
+    15: {protein:3, kcal:180, name:"Air-Fryer Tostones", items:[
+      {name:"Green plantains", qty:"3", cat:"Produce"},
+      {name:"Lime", qty:"1", cat:"Produce"}
+    ]},
+    16: {protein:49, kcal:520, name:"Arroz con Habichuelas + Grilled Chicken", items:[
+      {name:"Chicken breast (or thighs)", qty:"1½ lb", cat:"Proteins"},
+      {name:"Red or pink beans, canned", qty:"1 can (15 oz)", cat:"Jarred / Packaged"},
+      {name:"Sofrito, jarred", qty:"¼ cup", cat:"Jarred / Packaged"},
+      {name:"Rice", qty:"1½ cups", cat:"Dairy & Grains"},
+      {name:"Lime", qty:"1", cat:"Produce"}
+    ]}
+  };
+
+  const catOrder = ["Produce","Proteins","Dairy & Grains","Jarred / Packaged"];
+
+  function clearPicks(){
+    document.querySelectorAll('.pick-cb').forEach(cb=>{
+      cb.checked = false;
+      document.querySelector('.ticket[data-id="'+cb.dataset.id+'"]').classList.remove('picked');
+    });
+    savePicks([]);
+    renderShop();
+  }
+
+  function renderShop(){
+    const checked = Array.from(document.querySelectorAll('.pick-cb:checked')).map(cb=>cb.dataset.id);
+    const container = document.getElementById('dynamicShop');
+    if(checked.length===0){
+      container.innerHTML = '<div class="empty-state"><div class="big">No meals picked yet</div><div class="small">Check a few tickets in Recipe Pool — your list builds itself here.</div></div>';
+      return;
+    }
+    const byCat = {};
+    catOrder.forEach(c=>byCat[c]=[]);
+    const have = loadPantry();
+    checked.forEach(id=>{
+      const r = recipeIngredients[id];
+      r.items.forEach(it=>{
+        if(have.includes(it.name)) return;
+        byCat[it.cat].push({name:it.name, qty:it.qty, src:r.name});
+      });
+    });
+    let totalProtein = 0, totalKcal = 0;
+    checked.forEach(id=>{ totalProtein += recipeIngredients[id].protein; totalKcal += recipeIngredients[id].kcal; });
+    const avgProtein = Math.round(totalProtein / checked.length);
+    const avgKcal = Math.round(totalKcal / checked.length);
+    const proteinNote = avgProtein >= 38 ? 'strong protein anchor' : 'on the lighter side — pair with a high-protein breakfast/lunch';
+    let listText = "ORDER UP — SHOPPING LIST\n";
+    catOrder.forEach(cat=>{
+      if(byCat[cat].length===0) return;
+      listText += "\n"+cat.toUpperCase()+"\n";
+      byCat[cat].forEach(it=> listText += "- "+it.name+" ("+it.qty+")\n");
+    });
+    window.__orderUpListText = listText;
+
+    let html = '<div class="pick-bar"><span>'+checked.length+' meal'+(checked.length>1?'s':'')+' picked · avg '+avgProtein+'g protein · avg '+avgKcal+' kcal/meal ('+proteinNote+')</span><span class="pick-bar-actions"><button id="copyBtn">Copy List</button><button id="clearBtn">Clear picks</button></span></div>';
+    html += '<div class="grocery-grid">';
+    catOrder.forEach(cat=>{
+      if(byCat[cat].length===0) return;
+      html += '<div class="cat"><h3>'+cat+'</h3>';
+      byCat[cat].forEach(it=>{
+        html += '<div class="item"><input type="checkbox"><label>'+it.name+'</label><span class="qty">'+it.qty+'</span></div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    container.innerHTML = html;
+    document.getElementById('clearBtn').addEventListener('click', clearPicks);
+    document.getElementById('copyBtn').addEventListener('click', ()=>{
+      const btn = document.getElementById('copyBtn');
+      const text = window.__orderUpListText || '';
+      const done = ()=>{ btn.textContent = 'Copied ✓'; setTimeout(()=> btn.textContent = 'Copy List', 1500); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(()=>{
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          try{ document.execCommand('copy'); done(); }catch(e){}
+          document.body.removeChild(ta);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+    container.querySelectorAll('.item').forEach(item=>{
+      const cb = item.querySelector('input[type=checkbox]');
+      cb.addEventListener('change', ()=> item.classList.toggle('checked', cb.checked));
+    });
+  }
+
+  document.querySelectorAll('nav.tabs button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('section.view').forEach(v=>v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.view).classList.add('active');
+    });
+  });
+
+  const PANTRY_KEY = 'orderup_pantry_v1';
+  function loadPantry(){
+    try{
+      const raw = localStorage.getItem(PANTRY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function savePantry(arr){
+    try{ localStorage.setItem(PANTRY_KEY, JSON.stringify(arr)); }catch(e){ /* not retained in this view */ }
+  }
+  function buildUniqueItems(){
+    const seen = new Map();
+    Object.values(recipeIngredients).forEach(r=> r.items.forEach(it=>{
+      if(!seen.has(it.name)) seen.set(it.name, it.cat);
+    }));
+    return seen;
+  }
+  function renderPantryGrid(){
+    const unique = buildUniqueItems();
+    const have = loadPantry();
+    const byCat = {}; catOrder.forEach(c=>byCat[c]=[]);
+    unique.forEach((cat,name)=> byCat[cat].push(name));
+    let html = '';
+    catOrder.forEach(cat=>{
+      if(byCat[cat].length===0) return;
+      html += '<div class="cat"><h3>'+cat+'</h3>';
+      byCat[cat].sort().forEach(name=>{
+        const checked = have.includes(name) ? 'checked' : '';
+        html += '<div class="item'+(checked?' checked':'')+'"><input type="checkbox" class="pantry-cb" data-name="'+name.replace(/"/g,'&quot;')+'" '+checked+'><label>'+name+'</label></div>';
+      });
+      html += '</div>';
+    });
+    document.getElementById('pantryGrid').innerHTML = html;
+    document.querySelectorAll('.pantry-cb').forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        let have = loadPantry();
+        const name = cb.dataset.name;
+        if(cb.checked){ if(!have.includes(name)) have.push(name); }
+        else { have = have.filter(n=>n!==name); }
+        savePantry(have);
+        cb.closest('.item').classList.toggle('checked', cb.checked);
+        renderShop();
+      });
+    });
+  }
+  renderPantryGrid();
+
+  const PICKS_KEY = 'orderup_picks_v1';
+  function loadPicks(){
+    try{
+      const raw = localStorage.getItem(PICKS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+  function savePicks(ids){
+    try{ localStorage.setItem(PICKS_KEY, JSON.stringify(ids)); }catch(e){ /* not available in this view, picks just won't persist */ }
+  }
+
+  document.querySelectorAll('.pick-cb').forEach(cb=>{
+    if(loadPicks().includes(cb.dataset.id)){
+      cb.checked = true;
+      document.querySelector('.ticket[data-id="'+cb.dataset.id+'"]').classList.add('picked');
+    }
+    cb.addEventListener('change', ()=>{
+      const ticket = document.querySelector('.ticket[data-id="'+cb.dataset.id+'"]');
+      ticket.classList.toggle('picked', cb.checked);
+      savePicks(Array.from(document.querySelectorAll('.pick-cb:checked')).map(c=>c.dataset.id));
+      renderShop();
+    });
+  });
+
+  function randomizePicks(){
+    const ids = Object.keys(recipeIngredients);
+    for(let i=ids.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [ids[i],ids[j]] = [ids[j],ids[i]];
+    }
+    const picks = ids.slice(0,3);
+    document.querySelectorAll('.pick-cb').forEach(cb=>{
+      const on = picks.includes(cb.dataset.id);
+      cb.checked = on;
+      document.querySelector('.ticket[data-id="'+cb.dataset.id+'"]').classList.toggle('picked', on);
+    });
+    savePicks(picks);
+    renderShop();
+    const sorted = picks.map(id=>parseInt(id,10)).sort((a,b)=>a-b);
+    document.getElementById('randomizeStatus').textContent = 'This week: ' + sorted.map(n=>String(n).padStart(2,'0')).join(' · ');
+  }
+  document.getElementById('randomizeBtn').addEventListener('click', randomizePicks);
+
+  const cookSteps = {
+    1: [ {t:"Rinse the rice until the water runs clear — this is what keeps it from turning gummy. Combine with water at a 1:2 ratio (1 cup rice to 2 cups water) and bring to a full boil, uncovered.",s:0}, {t:"Once boiling, cover with a lid, drop the heat to low, and start the timer. Don't lift the lid or stir while it cooks — every peek lets steam escape.",s:1080}, {t:"Turn off the heat but leave the lid on. Let it rest undisturbed for 5 minutes, then fluff with a fork.",s:300}, {t:"Oven to 425°F",s:0}, {t:"Season chicken + broccoli, one pan",s:0}, {t:"Roast 20–25 min to 165°F",s:1500}, {t:"Rest 5 min, slice, plate over rice",s:300} ],
+    2: [ {t:"Brown turkey 8 min, breaking up",s:480}, {t:"Drain, add seasoning + water, simmer 3 min",s:180}, {t:"Warm shells",s:0}, {t:"Fill, top with salsa + cheese",s:0} ],
+    3: [ {t:"Oven to 400°F",s:0}, {t:"Sweet potato roasts alone, 15 min",s:900}, {t:"Add salmon + green beans, 12 min more",s:720}, {t:"Salmon flakes at 145°F, squeeze lemon",s:0} ],
+    4: [ {t:"Pasta boils 10 min, reserve ½ cup water",s:600}, {t:"Brown sausage 7 min alongside",s:420}, {t:"Add marinara, simmer 5 min",s:300}, {t:"Wilt in spinach, toss with pasta",s:0} ],
+    5: [ {t:"Rinse the rice until the water runs clear — this is what keeps it from turning gummy. Combine with water at a 1:2 ratio (1 cup rice to 2 cups water) and bring to a full boil, uncovered.",s:0}, {t:"Once boiling, cover with a lid, drop the heat to low, and start the timer. Don't lift the lid or stir while it cooks — every peek lets steam escape.",s:1080}, {t:"Turn off the heat but leave the lid on. Let it rest undisturbed for 5 minutes, then fluff with a fork.",s:300}, {t:"Sear protein hot pan, set aside",s:360}, {t:"Stir-fry veg 5 min",s:300}, {t:"Return protein, add sauce + garlic, toss",s:90} ],
+    6: [ {t:"Rinse the rice until the water runs clear — this is what keeps it from turning gummy. Combine with water at a 1:2 ratio (1 cup rice to 2 cups water) and bring to a full boil, uncovered.",s:0}, {t:"Once boiling, cover with a lid, drop the heat to low, and start the timer. Don't lift the lid or stir while it cooks — every peek lets steam escape.",s:1080}, {t:"Turn off the heat but leave the lid on. Let it rest undisturbed for 5 minutes, then fluff with a fork.",s:300}, {t:"Air fry green beans, 400°F, 8 min",s:480}, {t:"Air fry shrimp straight from frozen, single layer, 400°F, 8–10 min, shake halfway",s:600}, {t:"Melt butter + garlic, toss shrimp through it",s:0}, {t:"Plate over rice with beans, squeeze lemon",s:0} ],
+    7: [ {t:"Mix yogurt, garlic, lemon juice, paprika, salt, pepper — coat chicken, marinate 15+ min",s:900}, {t:"Rinse the rice until the water runs clear — this is what keeps it from turning gummy. Combine with water at a 1:2 ratio (1 cup rice to 2 cups water) and bring to a full boil, uncovered.",s:0}, {t:"Once boiling, cover with a lid, drop the heat to low, and start the timer. Don't lift the lid or stir while it cooks — every peek lets steam escape.",s:1080}, {t:"Turn off the heat but leave the lid on. Let it rest undisturbed for 5 minutes, then fluff with a fork.",s:300}, {t:"Air fry 380°F, 12–15 min to 165°F (or oven 425°F, 20 min)",s:900}, {t:"Toss cucumber, tomato, oil, pinch salt",s:0}, {t:"Slice chicken over rice with salad",s:0} ],
+    8: [ {t:"Oven 425°F, potatoes tossed in oil/seasoning, roast alone 15 min",s:900}, {t:"Add kielbasa + peppers, roast 15 more min",s:900}, {t:"(Air fryer alt: potatoes 400°F 15 min, then kielbasa + peppers 10 more min)",s:0} ],
+    9: [ {t:"Rinse the rice until the water runs clear — this is what keeps it from turning gummy. Combine with water at a 1:2 ratio (1 cup rice to 2 cups water) and bring to a full boil, uncovered.",s:0}, {t:"Once boiling, cover with a lid, drop the heat to low, and start the timer. Don't lift the lid or stir while it cooks — every peek lets steam escape.",s:1080}, {t:"Turn off the heat but leave the lid on. Let it rest undisturbed for 5 minutes, then fluff with a fork.",s:300}, {t:"Brown beef 8 min, breaking up, drain fat",s:480}, {t:"Stir in beans + salsa, simmer 5 min",s:300}, {t:"Serve over rice, top with cheese, squeeze lime",s:0} ],
+    10: [ {t:"Rinse the rice until the water runs clear — this is what keeps it from turning gummy. Combine with water at a 1:2 ratio (1 cup rice to 2 cups water) and bring to a full boil, uncovered.",s:0}, {t:"Once boiling, cover with a lid, drop the heat to low, and start the timer. Don't lift the lid or stir while it cooks — every peek lets steam escape.",s:1080}, {t:"Turn off the heat but leave the lid on. Let it rest undisturbed for 5 minutes, then fluff with a fork.",s:300}, {t:"Air fry broccoli, 400°F, 8 min",s:480}, {t:"Air fry cod straight from frozen, seasoned, 400°F, 12–14 min to 145°F",s:840}, {t:"Squeeze lemon, serve over rice with broccoli",s:0} ],
+    11: [ {t:"Brown turkey in a pot, 8 min, breaking up",s:480}, {t:"Add beans, tomatoes, and chili seasoning, stir",s:0}, {t:"Simmer uncovered 15–20 min to thicken",s:1200}, {t:"Ladle into bowls, top with cheese",s:0} ],
+    12: [ {t:"Scramble eggs in a nonstick pan, medium heat, season with salt/pepper",s:300}, {t:"Spoon cottage cheese into bowls",s:0}, {t:"Top with scrambled eggs",s:0}, {t:"Add hot sauce to taste",s:0} ],
+    13: [ {t:"Mix tuna, yogurt, celery, lemon juice, salt, pepper",s:0}, {t:"Divide among wraps",s:0}, {t:"Roll and serve",s:0} ],
+    14: [ {t:"Blend cottage cheese, maple syrup, vanilla until fully smooth — no visible curds",s:0}, {t:"Stir in almond flour, protein powder, salt",s:0}, {t:"Fold in chocolate chips",s:0}, {t:"Chill 20–30 min, eat with a spoon — no baking",s:1500} ],
+    15: [ {t:"Score and peel the plantains, slice into 1-inch rounds",s:0}, {t:"Toss the rounds in oil and salt",s:0}, {t:"Air fry at 350°F",s:480}, {t:"Smash each round flat with a cup or plate",s:0}, {t:"Air fry again at 390°F until golden and crisp",s:480}, {t:"Salt again, squeeze lime, serve",s:0} ],
+    16: [ {t:"Season chicken with salt, pepper, lime",s:0}, {t:"Air fry chicken at 380°F to 165°F internal",s:840}, {t:"Rinse the rice until the water runs clear. Combine with water at a 1:2 ratio and bring to a full boil, uncovered.",s:0}, {t:"Cover, drop heat to low, and simmer. Don't lift the lid.",s:1080}, {t:"Turn off heat, keep covered, rest 5 min, then fluff with a fork.",s:300}, {t:"Heat sofrito in oil 2 min in a separate pot, add beans, simmer",s:600}, {t:"Serve beans over rice, sliced chicken alongside",s:0} ]
+  };
+
+  let cookState = { id:null, i:0, timerHandle:null, remaining:0 };
+
+  function stopCookTimer(){
+    if(cookState.timerHandle){ clearInterval(cookState.timerHandle); cookState.timerHandle = null; }
+  }
+  function fmtTime(sec){
+    const m = Math.floor(sec/60), s = sec%60;
+    return m+":"+String(s).padStart(2,'0');
+  }
+  function renderCookStep(){
+    stopCookTimer();
+    const steps = cookSteps[cookState.id];
+    const step = steps[cookState.i];
+    document.getElementById('cookRecipeName').textContent = recipeIngredients[cookState.id].name;
+    document.getElementById('cookProgress').textContent = 'Step '+(cookState.i+1)+' of '+steps.length;
+    document.getElementById('cookStepText').textContent = step.t;
+    document.getElementById('cookPrev').disabled = (cookState.i===0);
+    document.getElementById('cookNext').textContent = (cookState.i===steps.length-1) ? 'Done ✓' : 'Next →';
+    const timerRow = document.getElementById('cookTimerRow');
+    if(step.s > 0){
+      cookState.remaining = step.s;
+      timerRow.innerHTML = '<button id="cookTimerBtn" class="cook-timer-btn">Start Timer · '+fmtTime(step.s)+'</button>';
+      document.getElementById('cookTimerBtn').addEventListener('click', ()=>{
+        const btn = document.getElementById('cookTimerBtn');
+        btn.classList.add('running');
+        cookState.timerHandle = setInterval(()=>{
+          cookState.remaining--;
+          if(cookState.remaining <= 0){
+            stopCookTimer();
+            btn.textContent = "Time's up ✓";
+            btn.classList.add('done');
+            if(navigator.vibrate) navigator.vibrate([200,100,200]);
+          } else {
+            btn.textContent = fmtTime(cookState.remaining)+' remaining';
+          }
+        }, 1000);
+      });
+    } else {
+      timerRow.innerHTML = '';
+    }
+  }
+  const PUNCH_KEY = 'orderup_punches_v1';
+  function loadPunches(){
+    try{
+      const raw = localStorage.getItem(PUNCH_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function savePunches(obj){
+    try{ localStorage.setItem(PUNCH_KEY, JSON.stringify(obj)); }catch(e){ /* not retained in this view */ }
+  }
+  function renderPunchDisplay(id){
+    const row = document.querySelector('.punch-row[data-id="'+id+'"]');
+    if(!row) return;
+    const punches = loadPunches();
+    const count = punches[id] || 0;
+    if(count === 0){ row.innerHTML = ''; return; }
+    let dots = '';
+    for(let i=0;i<Math.min(count,10);i++) dots += '<span class="punch-dot"></span>';
+    const extra = count > 10 ? ' +'+(count-10) : '';
+    row.innerHTML = '<span class="punch-label">Cooked ×'+count+extra+'</span><span class="punch-dots">'+dots+'</span>';
+  }
+  function addPunch(id){
+    const punches = loadPunches();
+    punches[id] = (punches[id] || 0) + 1;
+    savePunches(punches);
+    renderPunchDisplay(id);
+  }
+
+  function openCook(id){
+    cookState = { id: id, i: 0, timerHandle:null, remaining:0 };
+    document.getElementById('cookModal').classList.add('open');
+    renderCookStep();
+  }
+  function closeCook(){
+    stopCookTimer();
+    document.getElementById('cookModal').classList.remove('open');
+  }
+  document.getElementById('cookClose').addEventListener('click', closeCook);
+  document.getElementById('cookPrev').addEventListener('click', ()=>{
+    if(cookState.i > 0){ cookState.i--; renderCookStep(); }
+  });
+  document.getElementById('cookNext').addEventListener('click', ()=>{
+    const steps = cookSteps[cookState.id];
+    if(cookState.i < steps.length - 1){ cookState.i++; renderCookStep(); }
+    else { addPunch(cookState.id); closeCook(); }
+  });
+  document.querySelectorAll('.ticket').forEach(ticket=>{
+    const id = ticket.dataset.id;
+    if(!cookSteps[id]) return;
+    const btn = document.createElement('button');
+    btn.className = 'cook-btn';
+    btn.textContent = '▶ Cook Mode';
+    btn.addEventListener('click', ()=> openCook(id));
+    ticket.querySelector('.ticket-top').insertAdjacentElement('afterend', btn);
+    const punchRow = document.createElement('div');
+    punchRow.className = 'punch-row';
+    punchRow.dataset.id = id;
+    btn.insertAdjacentElement('afterend', punchRow);
+    renderPunchDisplay(id);
+  });
+
+  renderShop();
+</script>
+</body>
+</html>
